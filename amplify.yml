@@ -1,0 +1,15 @@
+# AWS Amplify Hosting: static site, no build tools. Serves app/ at / and ascii/ at /ascii/.
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - rm -rf dist && mkdir -p dist
+        - cp -r app/. dist/
+        - cp -r ascii dist/ascii
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths: []

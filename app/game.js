@@ -511,8 +511,8 @@ function animProgress(now, since, durationMs) {
 function drawHUD(now) {
   ctx.fillStyle = CONFIG.HUD_COLOR;
   ctx.fillRect(0, DERIVED.PLAY_HEIGHT, CONFIG.CANVAS_WIDTH, CONFIG.HUD_HEIGHT);
-  ctx.fillStyle = CONFIG.HUD_BORDER_COLOR;
-  ctx.fillRect(0, DERIVED.PLAY_HEIGHT, CONFIG.CANVAS_WIDTH, 1);
+  // ASCII +---+ frame like the panels: 3 text rows (top edge, score row, bottom edge) in the 48 px bar.
+  asciiBox(6, DERIVED.PLAY_HEIGHT + 4, CONFIG.CANVAS_WIDTH - 12, 60, CONFIG.HUD_BORDER_COLOR);
   // Text only while playing: REQ-1.4 (start) and CP-15 (game over shows the score in the overlay).
   if (state.phase !== 'playing') return;
 

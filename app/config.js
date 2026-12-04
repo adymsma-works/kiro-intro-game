@@ -89,7 +89,7 @@ const BASE_CONFIG = {
 
   // ── HUD ─────────────────────────────────────────────────
   HUD_COLOR:           'rgba(6,8,22,0.92)',
-  HUD_BORDER_COLOR:    'rgba(255,199,90,0.35)', // thin lantern line on top of the bar
+  HUD_BORDER_COLOR:    'rgba(255,199,90,0.6)', // ASCII +---+ frame around the score bar
   HUD_FONT:            `bold 20px ${MONO}`,
   HUD_TEXT_COLOR:      '#e8e4f5', // 15.7:1 on the bar
 

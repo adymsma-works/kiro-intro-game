@@ -57,10 +57,30 @@ Sizes are measured, not estimated: `du -b` for `app/`, `wc -c` and `gzip -9 | wc
 Or open `ascii/index.html` directly in a browser: it needs no server and makes no network requests.
 Tweak it from the address bar, for example `?GAP=9` for a wider gap.
 
+## Deploy on AWS (free tier)
+
+The game is a static site (HTML, JS, images; no server, no database), so the easiest AWS service is
+**AWS Amplify Hosting**. `amplify.yml` in this repo already tells Amplify what to publish: `app/` at `/` and the
+ASCII edition at `/ascii/`. No build tools are installed.
+
+1. Sign in to the AWS Console and open **AWS Amplify** → **Create new app**.
+2. Choose **GitHub**, authorise it, and pick this repo and the `main` branch.
+3. Amplify detects `amplify.yml`; keep the defaults and click **Save and deploy**.
+4. After a minute you get a public HTTPS link like `https://main.xxxxxxxx.amplifyapp.com`.
+   Every push to `main` redeploys automatically.
+
+**Cost:** small static sites like this usually fit inside the AWS Free Tier (or the free credits new accounts get).
+Check the current Amplify pricing and Free Tier terms for your account before you rely on it, and set an AWS Budgets
+alert (for example $1) so any charge emails you first.
+
+**Alternative:** an S3 bucket with static website hosting (upload the contents of `app/`), with CloudFront in
+front for HTTPS. It is also cheap, but takes more clicks than Amplify.
+
 ## Resources
 
 - `app/` - the original game (Kiro creates the game files in this folder)
 - `app/assets/` - the Kiro ghost sprite and the Kiro and AWS logos
 - `ascii/` - the one-file ASCII edition
 - `.kiro/specs/` - the specs both versions were built from (requirements, design, tasks)
+- `amplify.yml` - AWS Amplify Hosting settings (what to publish)
 - `img/` - screenshots (`example-ui.png` is the original look before the ASCII redesign)
