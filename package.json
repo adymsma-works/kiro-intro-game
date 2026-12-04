@@ -1,0 +1,9 @@
+{
+  "name": "kiro-intro-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flappy Kiro: static site, no dependencies. The build only copies files into dist/.",
+  "scripts": {
+    "build": "rm -rf dist && mkdir -p dist && cp -r app/. dist/ && cp -r ascii dist/ascii"
+  }
+}

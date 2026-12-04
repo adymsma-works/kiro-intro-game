@@ -60,12 +60,13 @@ Tweak it from the address bar, for example `?GAP=9` for a wider gap.
 ## Deploy on AWS (free tier)
 
 The game is a static site (HTML, JS, images; no server, no database), so the easiest AWS service is
-**AWS Amplify Hosting**. `amplify.yml` in this repo already tells Amplify what to publish: `app/` at `/` and the
-ASCII edition at `/ascii/`. No build tools are installed.
+**AWS Amplify Hosting**. `package.json` (build script) and `amplify.yml` tell Amplify what to publish: `app/` at `/` and the ASCII
+edition at `/ascii/`. Nothing is installed; the build only copies files.
 
 1. Sign in to the AWS Console and open **AWS Amplify** → **Create new app**.
 2. Choose **GitHub**, authorise it, and pick this repo and the `main` branch.
-3. Amplify detects `amplify.yml`; keep the defaults and click **Save and deploy**.
+3. Keep the defaults and click **Create and deploy**. Amplify runs `npm install` (there are no dependencies) and
+   `npm run build`, which copies `app/` and `ascii/` into `dist/`. If it asks for an output directory, use `dist`.
 4. After a minute you get a public HTTPS link like `https://main.xxxxxxxx.amplifyapp.com`.
    Every push to `main` redeploys automatically.
 
