@@ -22,7 +22,7 @@ always leaves the gap above the HUD.
 ## Frame
 `loop(now)`: `k = min(now - last, 50) / 16.67`; `update(k)`; `draw()`; `requestAnimationFrame(loop)`.
 
-`draw()` fills one flat array `g` of 2-character cells, class + character (class `b` base, `p`, `a`, `h`), in layer
+`draw()` fills one flat array `g` of 2-character cells, class + character (class `b` base, `p`, `a`, `h`, `k`), in layer
 order: stars → moon → mist → pillars → ghost → HUD → overlay. `put()` takes multi-line art split on `\n`.
 Each run of one class becomes a `<span class=x>`, and the whole string is written once with `innerHTML`.
 Art uses no `<`, `>` or `&`.
@@ -33,7 +33,8 @@ Art uses no `<`, `>` or `&`.
 | stars, mist (base) | — | `#5d63a0` (dim, background) |
 | pillars | `p` | `#9b94c2` |
 | gap-facing caps | `a` | `#ffc75a` |
-| ghost, moon, HUD, overlays | `h` | `#f4ecc8` (≈ 15:1 on the page) |
+| moon, HUD, overlays | `h` | `#f4ecc8` (≈ 15:1 on the page) |
+| ghost (Kiro purple) | `k` | `#c39bff` (8.4:1; mist is 3.3:1, so the ghost stands out) |
 
 ## State
 `state ∈ {start, play, over}`, `y`, `vy`, `pipes[{x, top, scored}]`, `score`, `high`, `mist[]`, `stars[]`.

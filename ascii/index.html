@@ -5,7 +5,7 @@
 <style>
 body{margin:0;height:100vh;background:#0b1030;display:grid;place-items:center;overflow:hidden;cursor:pointer;touch-action:none}
 pre{font:min(2vw,3.3vh)/1.2 monospace;color:#5d63a0;user-select:none}
-.p{color:#9b94c2}.a{color:#ffc75a}.h{color:#f4ecc8}
+.p{color:#9b94c2}.a{color:#ffc75a}.h{color:#f4ecc8}.k{color:#c39bff}
 </style>
 <pre id=S aria-label="Flappy Kiro"></pre>
 <script>
@@ -52,7 +52,7 @@ function update(k) {
   for (const p of pipes) {
     const x = Math.round(p.x -= C.SPEED * k);
     if (!p.done && x < GX - 5) { p.done = 1; score++; }
-    // ghost (inset 1 column) overlaps the pillar outside its gap
+    // hit: ghost (inset 1 col) on a pillar outside its gap
     if (x <= GX + 3 && x >= GX - 4 && (r < p.top || r + 2 >= p.top + C.GAP)) hit = 1;
   }
   if (pipes.at(-1).x <= W - C.INTERVAL) pipes.push(newPipe());
@@ -86,10 +86,10 @@ function draw() {
     for (let r = 0; r < H - 1; r++)
       if (r == p.top - 1 || r == p.top + C.GAP) put(p.x, r, '[====]', 'a');
       else if (r < p.top || r > p.top + C.GAP) put(p.x + 1, r, '|##|', 'p');
-  put(GX, y, vy < 0 ? ' .-.\n(^o^)\n/\\/\\/' : ' .-.\n(o o)\n\\/\\/\\', 'h');
+  put(GX, y, vy < 0 ? ' .-.\n(^o^)\n/\\/\\/' : ' .-.\n(o o)\n\\/\\/\\', 'k');
   const hud = state == 'start' ? 'High: ' + high : state == 'play' ? `Score: ${score} | High: ${high}` : TAP + 'play again';
   put(0, H - 1, hud.padStart(40 + hud.length / 2).padEnd(W), 'h', 1);
-  if (state == 'start') box('FLAPPY KIRO', '', TAP + 'start');
+  if (state == 'start') box('FLAPPY KIRO', 'built with Kiro by AWS', '', TAP + 'start');
   if (state == 'over') box('GAME OVER', '', 'Score: ' + score, best ? 'New high score!' : 'High: ' + high);
 
   // One string per frame, a span per colour run (the first stray </span> is ignored).

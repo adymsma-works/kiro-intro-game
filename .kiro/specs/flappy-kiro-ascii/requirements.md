@@ -17,7 +17,7 @@ Decisions taken from `PLAN.md` defaults: separate `ascii/` folder, colour night 
 ### REQ-2 · Screen
 1. A single `<pre>` grid of 80 × 24 characters, rebuilt as one string and written once per frame.
 2. Scaled with CSS font size to fit the window, centred, dark navy page.
-3. At most one base colour plus three span colours (pillar, accent, bright text).
+3. One base colour plus four span colours (pillar, accent, bright text, Kiro-purple ghost).
 
 ### REQ-3 · Night haunt look
 1. Stars `.` `*` `+` that twinkle (swap characters); a small ASCII moon.
@@ -39,7 +39,7 @@ Decisions taken from `PLAN.md` defaults: separate `ascii/` folder, colour night 
 ### REQ-5 · HUD and overlays
 1. Bottom line: start `High: N`; playing `Score: N | High: N`; game over: the restart instruction.
 2. Overlays are boxed panels drawn with `+---+` and `|`, cleared behind so text sits on plain navy.
-3. Start panel: title and "Space / click / tap to start".
+3. Start panel: title, "built with Kiro by AWS" (plain text, no logos) and "Space / click / tap to start".
 4. Game-over panel: "GAME OVER", the score, and either the high score or "New high score!". Each fact appears once on screen.
 5. Overlay text contrast ≥ 4.5:1 against the page.
 

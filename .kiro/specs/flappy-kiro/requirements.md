@@ -74,7 +74,7 @@ Flappy Kiro is a browser-based endless scroller. The player guides a ghost chara
 
 **As a player, I want a clear game-over state so I know when to retry.**
 
-1. When a collision or out-of-bounds event occurs, `game_over.wav` plays once.
+1. When a collision or out-of-bounds event occurs, the game-over tone plays once.
 2. A centred overlay displays "Game Over", the final score, and the instruction "Click or press Space to restart".
 3. The ghost, pipes, and clouds are frozen (no movement) while the overlay is visible.
 4. Clicking or pressing Space resets all game state and begins a new game immediately (no reload required).
@@ -86,8 +86,10 @@ Flappy Kiro is a browser-based endless scroller. The player guides a ghost chara
 
 **As a player, I want audio feedback so the game feels responsive.**
 
-1. `app/assets/jump.wav` plays each time the player applies a jump impulse.
-2. `app/assets/game_over.wav` plays once when the game-over state is entered.
+1. A rising chirp plays each time the player applies a jump impulse.
+2. A falling tone plays once when the game-over state is entered.
+   Both are synthesised with the Web Audio API (`CONFIG.SOUND_JUMP`, `CONFIG.SOUND_GAME_OVER`); there are no sound files.
+   The audio context is created on the first input; any audio failure is silent.
 3. Audio does not play during the start screen.
 4. If the browser blocks autoplay before first user interaction, audio is silently skipped rather than throwing an error.
 5. Audio files are loaded at startup; playback re-triggers by resetting `currentTime` to 0 so rapid re-use does not clip.
@@ -98,14 +100,14 @@ Flappy Kiro is a browser-based endless scroller. The player guides a ghost chara
 
 **As a player, I want a moody night-time look that suits the ghost, so the game has a distinct, consistent identity.**
 
-1. The sky is a vertical gradient from deep navy at the top to violet at the bottom (colours in config), filling the full canvas width, with height fixed by config.
-2. A pale moon with a soft glow sits in the upper sky, and a fixed field of small stars twinkles gently (star positions are computed once, not per frame).
-3. Clouds are soft lavender mist puffs: elliptical radial gradients that fade to transparent at their edges, at low opacity (at most 0.2 at their centre).
+1. ASCII look: the sky is flat navy (`CONFIG.SKY_COLOR`) filling the full canvas; all scenery is drawn as monospace text characters.
+2. A pale ASCII moon (`CONFIG.MOON_ART`) sits in the upper sky, and a fixed field of `.` `*` `+` stars twinkles gently by fading (positions and characters are computed once, not per frame).
+3. Mist is bands of `~` and `-` in translucent lavender, one alpha per layer.
 4. Three mist layers scroll at different speeds (slowest at back, fastest at front) to create a parallax depth effect; layer speeds are defined in config.
-5. Pipes are drawn as stone pillars: a grey-violet shaft with a lit left edge, a shaded right edge, horizontal mortar lines and a dark outline, topped by a wider cap whose gap-facing edge glows lantern-yellow so the opening reads at a glance.
+5. Pipes are ASCII pillars: shaft rows of `|#####|` in grey-violet, scaled to fill `PIPE_WIDTH` and aligned to the gap edge, and a wider lantern-yellow cap `[=======]` so the opening reads at a glance. Collision still uses the same rectangles.
 6. The HUD footer is a near-opaque dark bar spanning the full canvas width, with a thin lantern-yellow line along its top and light text.
-7. Lantern yellow is the single accent colour. It is used only for the cap glow, the thin HUD and panel borders, and "New best".
-8. All rendering uses the HTML5 Canvas 2D API; no external image or font files are needed beyond `ghosty.png` (fonts are system fonts).
+7. Lantern yellow is the single accent colour. It is used only for the pillar caps, the thin HUD line, the ASCII `+---+` panel borders and divider, and "New best".
+8. All rendering uses the HTML5 Canvas 2D API. Every piece of text uses one system monospace font stack; no font files. The only image files are `ghosty.png` and the two splash logos (REQ-12).
 9. This is an original look: it does not copy the art, colours or layout of any existing game.
 
 ---
@@ -149,3 +151,22 @@ Scope: desktop browsers at the default page size. Phone layout is out of scope.
 5. Overlays fade in with an ease-out curve, and the HUD score briefly grows and settles each time it goes up. Input works immediately, even while an overlay is still fading in.
 6. When the operating system asks for reduced motion (`prefers-reduced-motion: reduce`), the clouds stay still and overlays and the score appear without animation. Pipes and the ghost still move, because they are the game. The setting is followed live if it changes while the page is open.
 7. Brand: the game uses no third-party logo or lookalike mark; "Kiro" appears as plain text in the title only.
+
+---
+
+### REQ-12 · Kiro credit
+
+**As the workshop presenter, I want the game to credit the tool it was built with.**
+
+1. The start and game-over panels show "Built with Kiro by AWS" (`CONFIG.TAGLINE_TEXT`) in Kiro purple (`CONFIG.KIRO_COLOR`, `#c39bff`), as plain text with no third-party logos.
+2. The ghost's glow is Kiro purple (`CONFIG.GHOST_OUTLINE_COLOR`).
+3. Hero polish, purely visual (the hitbox never changes), all off under reduced motion:
+   - a trail of Kiro-purple wisps behind the ghost while playing, drifting left with the world and fading out;
+   - squash and stretch on each flap (tall and thin, easing back over `GHOST_SQUASH_MS`);
+   - a gentle idle bob on the start screen;
+   - a blink every `GHOST_BLINK_EVERY_MS`.
+4. Game over is a full-canvas splash: the official Kiro icon (`assets/kiro-logo.svg`, from kiro.dev) with a purple
+   halo (gentle bob unless reduced motion), "Kiro", the official AWS logo (`assets/aws-logo.png`, white on
+   transparent), a divider, then "Game Over", the score, "New best" or "Best: N", and the restart prompt. Each fact
+   appears once. Logos are used with permission given at the AWS workshop. If a logo file is missing or empty in
+   `CONFIG.ASSET_KIRO_LOGO` / `CONFIG.ASSET_AWS_LOGO`, the splash falls back to the ghost sprite / "by AWS" text.

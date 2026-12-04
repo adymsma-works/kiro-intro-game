@@ -9,6 +9,9 @@
  * Pick a difficulty:           http://localhost:8080/?preset=hard
  * ========================================================================= */
 
+// One monospace stack for every piece of text: system fonts only, nothing to download.
+const MONO = 'ui-monospace, "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+
 const BASE_CONFIG = {
   // ── Canvas ──────────────────────────────────────────────
   CANVAS_WIDTH:          800,   // px
@@ -36,53 +39,49 @@ const BASE_CONFIG = {
   GHOST_TILT_MAX_DOWN:   25,    // degrees — maximum nose-down angle
   GHOST_TILT_MAX_UP:    -20,    // degrees — maximum nose-up angle (jump)
   GHOST_TILT_SPEED:       3,    // degrees/frame interpolation rate
-  GHOST_OUTLINE_COLOR: 'rgba(190,210,255,0.85)', // ghostly glow around the sprite
+  GHOST_OUTLINE_COLOR: 'rgba(195,155,255,0.9)', // Kiro-purple glow around the sprite
   GHOST_OUTLINE_BLUR:    14,    // px — glow softness
+  // Hero polish: purely visual, the hitbox never changes.
+  GHOST_TRAIL_RGB:     '195,155,255', // Kiro-purple wisps left behind while flying
+  GHOST_TRAIL_EVERY_MS:  35,    // ms between wisps
+  GHOST_TRAIL_LIFE_MS:  450,    // ms a wisp lives (fades and shrinks)
+  GHOST_TRAIL_SIZE:       8,    // px — radius of a new wisp
+  GHOST_SQUASH:        0.18,    // stretch on a flap (0 = off)
+  GHOST_SQUASH_MS:      200,    // ms to settle back to normal shape
+  GHOST_BOB_PX:           6,    // px — idle float on the start screen
+  GHOST_BLINK_EVERY_MS: 3200,   // ms between blinks
+  GHOST_BLINK_MS:       130,    // ms a blink lasts
 
-  // ── Pipe look ───────────────────────────────────────────
-  PIPE_WIDTH:            70,    // px
+  // ── Pipe look: ASCII stone pillars ──────────────────────
+  PIPE_WIDTH:            70,    // px — the shaft text '|#####|' is scaled to fill this
   PIPE_CAP_WIDTH:        86,    // px — wider than shaft
   PIPE_CAP_HEIGHT:       24,    // px
-  // Stone pillars. Shaft vs sky: 4.9:1 at the top, 4.0:1 at the bottom (REQ-11.3).
-  PIPE_SHAFT_COLOR:    '#857dae',
-  PIPE_HIGHLIGHT_COLOR:'#a59ecb',  // lit left edge
-  PIPE_HIGHLIGHT_WIDTH:  10,    // px — width of the lit stripe
-  PIPE_SHADOW_COLOR:   '#5f5886',  // shaded right edge
-  PIPE_SHADOW_WIDTH:     14,    // px
-  PIPE_BRICK_COLOR:    'rgba(21,18,31,0.35)', // mortar lines
-  PIPE_BRICK_HEIGHT:     22,    // px between mortar lines
-  PIPE_CAP_COLOR:      '#9b94c2',
-  PIPE_OUTLINE_COLOR:  '#15121f', // dark edge keeps pillars distinct over mist
-  PIPE_OUTLINE_WIDTH:     2,    // px
-  PIPE_GLOW_COLOR:     '#ffc75a', // lantern glow on the gap-facing edge of each cap
-  PIPE_GLOW_WIDTH:        3,    // px
-  PIPE_GLOW_BLUR:        12,    // px
+  PIPE_SHAFT_TEXT:     '|#####|', // one row of the shaft; every row uses the same characters
+  PIPE_ROW_HEIGHT:       20,    // px between shaft rows
+  PIPE_COLOR:          '#9b94c2', // shaft text (6.6:1 on the sky)
+  PIPE_CAP_COLOR:      '#ffc75a', // lantern-yellow cap '[=======]' marks the gap edge
 
-  // ── Mist clouds: three parallax layers (index 0 = back, 2 = front) ──
-  // Soft elliptical puffs; alpha is the density at each puff's centre, fading to 0 at its edge.
+  // ── Mist: three parallax layers of '~' and '-' (index 0 = back, 2 = front) ──
   CLOUD_LAYERS: [
-    { speed: 0.3, count: 4, minW: 220, maxW: 320, minH:  70, maxH: 100, alpha: 0.12 },
-    { speed: 0.6, count: 3, minW: 170, maxW: 260, minH:  55, maxH:  80, alpha: 0.15 },
-    { speed: 1.1, count: 3, minW: 130, maxW: 200, minH:  40, maxH:  60, alpha: 0.18 },
+    { speed: 0.3, count: 4, minChars: 18, maxChars: 28, alpha: 0.35 },
+    { speed: 0.6, count: 3, minChars: 12, maxChars: 20, alpha: 0.45 },
+    { speed: 1.1, count: 3, minChars:  8, maxChars: 14, alpha: 0.55 },
   ],
+  CLOUD_CHARS:         '~~-~',  // mist strings are random picks from these
   CLOUD_RGB:           '190,180,235', // lavender mist
-  CLOUD_MIN_Y:           60,    // px — highest a puff's top edge may sit
-  CLOUD_MAX_Y:          470,    // px — lowest a puff's top edge may sit
+  CLOUD_MIN_Y:           60,    // px — highest a mist band may sit
+  CLOUD_MAX_Y:          500,    // px — lowest a mist band may sit
+  ASCII_FONT:          `16px ${MONO}`, // stars, mist, moon
 
-  // ── Night sky ───────────────────────────────────────────
-  SKY_COLOR:           '#0b1030', // top of the sky gradient (also the loading screen)
-  SKY_BOTTOM_COLOR:    '#2b1d52', // bottom of the sky gradient
-  MOON_X:               640,    // px — moon centre
+  // ── Night sky: flat navy, ASCII moon and stars ─────────
+  SKY_COLOR:           '#0b1030', // the whole sky (also the loading screen)
+  MOON_X:               640,    // px — centre of the moon art
   MOON_Y:               105,    // px
-  MOON_RADIUS:           42,    // px
+  MOON_ART:            ['  .-""-.  ', ' /      \\ ', '|        |', ' \\      / ', "  '-..-'  "],
   MOON_COLOR:          '#f4ecc8',
-  MOON_GLOW_RADIUS:     150,    // px — soft halo around the moon
-  MOON_GLOW_COLOR:     'rgba(244,236,200,0.22)',
-  MOON_GLOW_FADE:      'rgba(244,236,200,0)', // glow colour at its outer edge
-  STAR_COUNT:            90,
+  STAR_COUNT:            60,
+  STAR_CHARS:          '..*+',  // twinkle = fade; picks are weighted toward '.'
   STAR_COLOR:          '255,250,235', // r,g,b; alpha comes from the twinkle
-  STAR_MIN_SIZE:          1,    // px
-  STAR_MAX_SIZE:          2.4,  // px
   STAR_MAX_Y:           380,    // px — stars only in the upper sky
   STAR_MIN_ALPHA:         0.25,
   STAR_MAX_ALPHA:         0.95,
@@ -91,28 +90,34 @@ const BASE_CONFIG = {
   // ── HUD ─────────────────────────────────────────────────
   HUD_COLOR:           'rgba(6,8,22,0.92)',
   HUD_BORDER_COLOR:    'rgba(255,199,90,0.35)', // thin lantern line on top of the bar
-  HUD_FONT:            'bold 20px "Trebuchet MS", ui-rounded, system-ui, sans-serif',
+  HUD_FONT:            `bold 20px ${MONO}`,
   HUD_TEXT_COLOR:      '#e8e4f5', // 15.7:1 on the bar
 
   // ── Overlays ────────────────────────────────────────────
   OVERLAY_BG:          'rgba(0,0,0,0.35)',  // full-screen dim; text contrast comes from the panel
-  OVERLAY_TITLE_FONT:  'italic bold 48px Georgia, "Times New Roman", serif',
+  OVERLAY_TITLE_FONT:  `bold 44px ${MONO}`,
   OVERLAY_TITLE_COLOR: '#f4ecc8', // moonlight, 15.4:1 on the panel
-  OVERLAY_BODY_FONT:   '20px "Trebuchet MS", ui-rounded, system-ui, sans-serif',
+  OVERLAY_BODY_FONT:   `18px ${MONO}`,
   OVERLAY_TEXT_COLOR:  '#e8e4f5', // 14.7:1 on the panel
   OVERLAY_LINE_SPACING:  36,    // px between overlay body lines
   OVERLAY_TITLE_GAP:     56,    // px — line height of the overlay title
-  OVERLAY_SCORE_FONT:  'bold 64px "Trebuchet MS", ui-rounded, system-ui, sans-serif',
+  OVERLAY_SCORE_FONT:  `bold 64px ${MONO}`,
   OVERLAY_SCORE_LINE_HEIGHT: 76, // px — line height of the big final score
   OVERLAY_PANEL_COLOR: 'rgba(10,8,28,0.82)',
-  OVERLAY_PANEL_BORDER_COLOR: 'rgba(255,199,90,0.35)',
+  OVERLAY_PANEL_BORDER_COLOR: 'rgba(255,199,90,0.6)', // ASCII +---+ border
   OVERLAY_PANEL_PADDING: 28,   // px around the overlay text
-  OVERLAY_PANEL_RADIUS:  16,   // px — panel corner radius
-  OVERLAY_CENTER_Y:     170,   // px — panel centre; above the ghost's start row so the ghost stays visible
+  OVERLAY_CENTER_Y:     155,   // px — panel centre; above the ghost's start row so the ghost stays visible
   ACCENT_COLOR:        '#ffc75a', // lantern yellow, the single accent: "New best" (11.8:1 on the panel)
 
   // ── Text ────────────────────────────────────────────────
   TITLE_TEXT:          'Flappy Kiro',
+  TAGLINE_TEXT:        'Built with Kiro by AWS', // start + game-over credit, plain text (no logos)
+  KIRO_COLOR:          '#c39bff', // Kiro purple for the credit line
+  SPLASH_BG:           'rgba(14,8,34,0.94)', // game-over splash backdrop (covers the whole canvas)
+  SPLASH_GLOW:         'rgba(195,155,255,0.28)', // purple halo behind the Kiro mark
+  SPLASH_BRAND_TEXT:   'Kiro',
+  SPLASH_BRAND_FONT:   `bold 48px ${MONO}`,
+  SPLASH_BY_TEXT:      'by AWS',
   START_PROMPT:        'Click or press Space to start',
   GAMEOVER_TITLE:      'Game Over',
   RESTART_PROMPT:      'Click or press Space to restart',
@@ -129,8 +134,15 @@ const BASE_CONFIG = {
   // ── Storage and assets ──────────────────────────────────
   SCORE_STORAGE_KEY:   'flappyKiroHighScore',
   ASSET_GHOST:         'assets/ghosty.png',
-  ASSET_JUMP:          'assets/jump.wav',
-  ASSET_GAME_OVER:     'assets/game_over.wav',
+  // Sounds are synthesised (Web Audio), no files: [start Hz, end Hz, seconds].
+  SOUND_JUMP:          [300, 600, 0.12],  // rising chirp
+  SOUND_GAME_OVER:     [400, 80, 0.6],    // falling tone
+  SOUND_VOLUME:          0.06,
+  // Official logos for the game-over splash (used with permission at the AWS workshop).
+  // kiro-logo.svg = kiro.dev/icon.svg; aws-logo.png = AWS logo cropped to white on transparent.
+  // Empty = the splash falls back to the Kiro ghost and "by AWS" as text.
+  ASSET_KIRO_LOGO:     'assets/kiro-logo.svg',
+  ASSET_AWS_LOGO:      'assets/aws-logo.png',
 };
 
 // Each preset lists only the keys it changes; `normal` is the base values.
@@ -187,15 +199,13 @@ function validateConfig(cfg) {
     fail(`PIPE_INTERVAL (${cfg.PIPE_INTERVAL}) must be at most half of CANVAS_WIDTH ` +
       `(${cfg.CANVAS_WIDTH / 2}) so two pipe pairs are on screen.`);
   }
-  if (!(cfg.STAR_MIN_SIZE <= cfg.STAR_MAX_SIZE)) fail('STAR_MIN_SIZE must not exceed STAR_MAX_SIZE.');
   if (!(cfg.STAR_MIN_ALPHA >= 0 && cfg.STAR_MIN_ALPHA <= cfg.STAR_MAX_ALPHA && cfg.STAR_MAX_ALPHA <= 1)) {
     fail('Star alphas must satisfy 0 <= STAR_MIN_ALPHA <= STAR_MAX_ALPHA <= 1.');
   }
   if (!(cfg.STAR_COUNT >= 0)) fail(`STAR_COUNT must be 0 or more (got ${cfg.STAR_COUNT}).`);
   if (!(cfg.CLOUD_MIN_Y <= cfg.CLOUD_MAX_Y)) fail('CLOUD_MIN_Y must not exceed CLOUD_MAX_Y.');
   cfg.CLOUD_LAYERS.forEach((layer, i) => {
-    if (!(layer.minW <= layer.maxW)) fail(`CLOUD_LAYERS[${i}].minW must not exceed maxW.`);
-    if (!(layer.minH <= layer.maxH)) fail(`CLOUD_LAYERS[${i}].minH must not exceed maxH.`);
+    if (!(layer.minChars <= layer.maxChars)) fail(`CLOUD_LAYERS[${i}].minChars must not exceed maxChars.`);
     if (!(layer.alpha >= 0 && layer.alpha <= 1)) fail(`CLOUD_LAYERS[${i}].alpha must be between 0 and 1.`);
   });
   for (const key of ['OVERLAY_FADE_MS', 'SCORE_POP_MS', 'GHOST_OUTLINE_BLUR']) {
@@ -204,6 +214,7 @@ function validateConfig(cfg) {
   if (!(cfg.OVERLAY_CENTER_Y > 0 && cfg.OVERLAY_CENTER_Y < playHeight)) {
     fail(`OVERLAY_CENTER_Y (${cfg.OVERLAY_CENTER_Y}) must be inside the play area (0 to ${playHeight}).`);
   }
+  if (!(cfg.SOUND_VOLUME >= 0 && cfg.SOUND_VOLUME <= 1)) fail('SOUND_VOLUME must be between 0 and 1.');
   if (!(cfg.SCORE_POP_SCALE >= 1)) fail(`SCORE_POP_SCALE must be 1 or more (got ${cfg.SCORE_POP_SCALE}).`);
   if (!(cfg.GHOST_TILT_MAX_UP <= 0 && cfg.GHOST_TILT_MAX_DOWN >= 0)) {
     fail('GHOST_TILT_MAX_UP must be 0 or less and GHOST_TILT_MAX_DOWN 0 or more.');
