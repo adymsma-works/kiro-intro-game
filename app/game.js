@@ -16,7 +16,9 @@ const ctx = canvas.getContext('2d');
 let ghostImg = null;
 let jumpSound = null;
 let gameOverSound = null;
-let sketchLayer = null;   // offscreen canvas holding the pre-drawn sketch texture
+let stars = [];          // fixed star positions, computed once at boot
+let skyGradient = null;  // built once at boot
+let mistGradients = [];  // one unit-circle radial gradient per mist layer
 let lastTimestamp = 0;
 let reducedMotion = false; // follows the OS setting live (REQ-11.6)
 
@@ -116,34 +118,56 @@ function initAssets() {
 }
 
 // ---------------------------------------------------------------------------
-// Sketch texture (TASK-3) — computed once, drawn every frame.
+// Night sky: gradient, moon and twinkling stars (TASK-17)
 // ---------------------------------------------------------------------------
-function buildSketchLayer() {
-  const layer = document.createElement('canvas');
-  layer.width = CONFIG.CANVAS_WIDTH;
-  layer.height = DERIVED.PLAY_HEIGHT;
-  const g = layer.getContext('2d');
-  g.strokeStyle = CONFIG.SKETCH_COLOR;
-  g.lineWidth = CONFIG.SKETCH_LINE_WIDTH;
-  g.lineCap = 'round';
-  g.beginPath();
-  for (let i = 0; i < CONFIG.SKETCH_LINE_COUNT; i++) {
-    const x = Math.random() * layer.width;
-    const y = Math.random() * layer.height;
-    const len = randRange(CONFIG.SKETCH_LINE_MIN_LEN, CONFIG.SKETCH_LINE_MAX_LEN);
-    const angle = randRange(-CONFIG.SKETCH_ANGLE_JITTER, CONFIG.SKETCH_ANGLE_JITTER);
-    g.moveTo(x, y);
-    g.lineTo(x + Math.sin(angle) * len, y + Math.cos(angle) * len);
+function buildSky() {
+  skyGradient = ctx.createLinearGradient(0, 0, 0, DERIVED.PLAY_HEIGHT);
+  skyGradient.addColorStop(0, CONFIG.SKY_COLOR);
+  skyGradient.addColorStop(1, CONFIG.SKY_BOTTOM_COLOR);
+
+  stars = [];
+  for (let i = 0; i < CONFIG.STAR_COUNT; i++) {
+    stars.push({
+      x: Math.random() * CONFIG.CANVAS_WIDTH,
+      y: Math.random() * CONFIG.STAR_MAX_Y,
+      size: randRange(CONFIG.STAR_MIN_SIZE, CONFIG.STAR_MAX_SIZE),
+      phase: Math.random() * Math.PI * DERIVED.TWO,
+    });
   }
-  g.stroke();
-  return layer;
+
+  mistGradients = CONFIG.CLOUD_LAYERS.map((layer) => {
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, `rgba(${CONFIG.CLOUD_RGB},${layer.alpha})`);
+    g.addColorStop(1, `rgba(${CONFIG.CLOUD_RGB},0)`);
+    return g;
+  });
 }
 
-function drawSketchOverlay() {
-  ctx.save();
-  ctx.globalAlpha = CONFIG.SKETCH_ALPHA;
-  ctx.drawImage(sketchLayer, 0, 0);
-  ctx.restore();
+function drawNightSky(now) {
+  // Paint the whole canvas: the HUD bar is translucent, so the previous frame must not show through.
+  ctx.fillStyle = skyGradient;
+  ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+
+  // Moon halo, then the moon itself.
+  const glow = ctx.createRadialGradient(CONFIG.MOON_X, CONFIG.MOON_Y, CONFIG.MOON_RADIUS,
+    CONFIG.MOON_X, CONFIG.MOON_Y, CONFIG.MOON_GLOW_RADIUS);
+  glow.addColorStop(0, CONFIG.MOON_GLOW_COLOR);
+  glow.addColorStop(1, CONFIG.MOON_GLOW_FADE);
+  ctx.fillStyle = glow;
+  ctx.fillRect(CONFIG.MOON_X - CONFIG.MOON_GLOW_RADIUS, CONFIG.MOON_Y - CONFIG.MOON_GLOW_RADIUS,
+    CONFIG.MOON_GLOW_RADIUS * DERIVED.TWO, CONFIG.MOON_GLOW_RADIUS * DERIVED.TWO);
+  ctx.fillStyle = CONFIG.MOON_COLOR;
+  ctx.beginPath();
+  ctx.arc(CONFIG.MOON_X, CONFIG.MOON_Y, CONFIG.MOON_RADIUS, 0, Math.PI * DERIVED.TWO);
+  ctx.fill();
+
+  // Stars twinkle unless reduced motion is on (CP-14).
+  const range = CONFIG.STAR_MAX_ALPHA - CONFIG.STAR_MIN_ALPHA;
+  for (const star of stars) {
+    const wave = reducedMotion ? 1 : (Math.sin(now * CONFIG.STAR_TWINKLE_SPEED + star.phase) + 1) * DERIVED.HALF;
+    ctx.fillStyle = `rgba(${CONFIG.STAR_COLOR},${CONFIG.STAR_MIN_ALPHA + range * wave})`;
+    ctx.fillRect(star.x, star.y, star.size, star.size);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -187,11 +211,15 @@ function updateClouds(frames) {
 
 function drawCloud(cloud) {
   if (cloud.x > CONFIG.CANVAS_WIDTH || cloud.x + cloud.w < 0) return; // REQ-9.4
-  const { x, y, w, h } = cloud;
-  const r = Math.min(CONFIG.CLOUD_CORNER_RADIUS, h * DERIVED.HALF, w * DERIVED.HALF);
-  ctx.fillStyle = `rgba(${CONFIG.CLOUD_RGB},${CONFIG.CLOUD_LAYERS[cloud.layer].alpha})`;
-  roundedRectPath(x, y, w, h, r);
+  // A soft elliptical mist puff: a unit-circle radial gradient scaled to the puff's box.
+  ctx.save();
+  ctx.translate(cloud.x + cloud.w * DERIVED.HALF, cloud.y + cloud.h * DERIVED.HALF);
+  ctx.scale(cloud.w * DERIVED.HALF, cloud.h * DERIVED.HALF);
+  ctx.fillStyle = mistGradients[cloud.layer];
+  ctx.beginPath();
+  ctx.arc(0, 0, 1, 0, Math.PI * DERIVED.TWO);
   ctx.fill();
+  ctx.restore();
 }
 
 function roundedRectPath(x, y, w, h, r) {
@@ -378,16 +406,43 @@ function strokeRect(r) {
   ctx.strokeRect(r.x, r.y, r.w, r.h);
 }
 
-function drawPipeSegment(shaft, cap) {
+function drawMortar(shaft, anchorY) {
+  // Horizontal mortar lines, spaced from the gap-facing end so the bricks line up with the cap.
+  ctx.strokeStyle = CONFIG.PIPE_BRICK_COLOR;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const step = CONFIG.PIPE_BRICK_HEIGHT;
+  const first = shaft.y + ((anchorY - shaft.y) % step + step) % step;
+  for (let y = first; y < shaft.y + shaft.h; y += step) {
+    ctx.moveTo(shaft.x, y);
+    ctx.lineTo(shaft.x + shaft.w, y);
+  }
+  ctx.stroke();
+}
+
+function drawPipeSegment(shaft, cap, rimY) {
+  // Stone shaft: base, lit left edge, shaded right edge, mortar, dark outline.
   drawRect(shaft, CONFIG.PIPE_SHAFT_COLOR);
-  // Highlight stripe on the inner (left, light-facing) vertical edge of the shaft.
-  drawRect({ x: shaft.x + CONFIG.PIPE_OUTLINE_WIDTH, y: shaft.y, w: CONFIG.PIPE_HIGHLIGHT_WIDTH, h: shaft.h },
-    CONFIG.PIPE_HIGHLIGHT_COLOR);
+  drawRect({ x: shaft.x, y: shaft.y, w: CONFIG.PIPE_HIGHLIGHT_WIDTH, h: shaft.h }, CONFIG.PIPE_HIGHLIGHT_COLOR);
+  drawRect({ x: shaft.x + shaft.w - CONFIG.PIPE_SHADOW_WIDTH, y: shaft.y, w: CONFIG.PIPE_SHADOW_WIDTH, h: shaft.h },
+    CONFIG.PIPE_SHADOW_COLOR);
+  drawMortar(shaft, rimY);
   strokeRect(shaft);
+
+  // Cap with a lantern glow on its gap-facing edge, so the opening reads at a glance.
   drawRect(cap, CONFIG.PIPE_CAP_COLOR);
-  drawRect({ x: cap.x + CONFIG.PIPE_OUTLINE_WIDTH, y: cap.y, w: CONFIG.PIPE_HIGHLIGHT_WIDTH, h: cap.h },
-    CONFIG.PIPE_SHAFT_COLOR);
+  drawRect({ x: cap.x, y: cap.y, w: CONFIG.PIPE_HIGHLIGHT_WIDTH, h: cap.h }, CONFIG.PIPE_HIGHLIGHT_COLOR);
   strokeRect(cap);
+  ctx.save();
+  ctx.strokeStyle = CONFIG.PIPE_GLOW_COLOR;
+  ctx.lineWidth = CONFIG.PIPE_GLOW_WIDTH;
+  ctx.shadowColor = CONFIG.PIPE_GLOW_COLOR;
+  ctx.shadowBlur = CONFIG.PIPE_GLOW_BLUR;
+  ctx.beginPath();
+  ctx.moveTo(cap.x, rimY);
+  ctx.lineTo(cap.x + cap.w, rimY);
+  ctx.stroke();
+  ctx.restore();
 }
 
 function drawPipePair(pipe) {
@@ -395,8 +450,8 @@ function drawPipePair(pipe) {
   if (pipe.x - capOverhang > CONFIG.CANVAS_WIDTH ||
       pipe.x + CONFIG.PIPE_WIDTH + capOverhang < 0) return; // REQ-9.4
   const r = pipeRects(pipe);
-  drawPipeSegment(r.topShaft, r.topCap);
-  drawPipeSegment(r.bottomShaft, r.bottomCap);
+  drawPipeSegment(r.topShaft, r.topCap, pipe.gapY);
+  drawPipeSegment(r.bottomShaft, r.bottomCap, pipe.gapY + CONFIG.PIPE_GAP);
 }
 
 function drawGhost() {
@@ -428,6 +483,8 @@ function animProgress(now, since, durationMs) {
 function drawHUD(now) {
   ctx.fillStyle = CONFIG.HUD_COLOR;
   ctx.fillRect(0, DERIVED.PLAY_HEIGHT, CONFIG.CANVAS_WIDTH, CONFIG.HUD_HEIGHT);
+  ctx.fillStyle = CONFIG.HUD_BORDER_COLOR;
+  ctx.fillRect(0, DERIVED.PLAY_HEIGHT, CONFIG.CANVAS_WIDTH, 1);
   // Text only while playing: REQ-1.4 (start) and CP-15 (game over shows the score in the overlay).
   if (state.phase !== 'playing') return;
 
@@ -449,12 +506,12 @@ function drawHUD(now) {
 
 function overlayLine(text, kind, color = CONFIG.OVERLAY_TEXT_COLOR) {
   const styles = {
-    title: [CONFIG.OVERLAY_TITLE_FONT, CONFIG.OVERLAY_TITLE_GAP],
+    title: [CONFIG.OVERLAY_TITLE_FONT, CONFIG.OVERLAY_TITLE_GAP, CONFIG.OVERLAY_TITLE_COLOR],
     score: [CONFIG.OVERLAY_SCORE_FONT, CONFIG.OVERLAY_SCORE_LINE_HEIGHT],
     body:  [CONFIG.OVERLAY_BODY_FONT, CONFIG.OVERLAY_LINE_SPACING],
   };
-  const [font, lineHeight] = styles[kind];
-  return { text, font, color, lineHeight };
+  const [font, lineHeight, kindColor] = styles[kind];
+  return { text, font, color: kindColor || color, lineHeight };
 }
 
 function drawOverlay(items, alpha) {
@@ -479,6 +536,9 @@ function drawOverlay(items, alpha) {
   ctx.fillStyle = CONFIG.OVERLAY_PANEL_COLOR;
   roundedRectPath(x, y, w, h, CONFIG.OVERLAY_PANEL_RADIUS);
   ctx.fill();
+  ctx.strokeStyle = CONFIG.OVERLAY_PANEL_BORDER_COLOR;
+  ctx.lineWidth = 1;
+  ctx.stroke();
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -508,13 +568,11 @@ function drawLoading() {
 }
 
 // ---------------------------------------------------------------------------
-// 7. render (CP-10: sky < sketch < clouds < pipes < ghost < HUD < overlays)
+// 7. render (CP-10: sky, moon, stars < mist < pipes < ghost < HUD < overlays)
 // ---------------------------------------------------------------------------
 function render(now) {
-  ctx.fillStyle = CONFIG.SKY_COLOR;                          // 1
-  ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
-  drawSketchOverlay();                                       // 2
-  for (const cloud of state.clouds) drawCloud(cloud);        // 3 (sorted back → front)
+  drawNightSky(now);                                         // 1–2: gradient, moon, stars
+  for (const cloud of state.clouds) drawCloud(cloud);        // 3: mist, sorted back → front
   for (const pipe of state.pipes) drawPipePair(pipe);        // 4
   drawGhost();                                               // 5
   drawHUD(now);                                              // 6
@@ -560,7 +618,7 @@ function boot() {
     const loading = document.getElementById('loading');
     if (loading) loading.remove();
 
-    sketchLayer = buildSketchLayer();
+    buildSky();
     const motionQuery = window.matchMedia(CONFIG.REDUCED_MOTION_QUERY);
     reducedMotion = motionQuery.matches;
     motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; });

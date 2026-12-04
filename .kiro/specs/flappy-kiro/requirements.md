@@ -94,17 +94,19 @@ Flappy Kiro is a browser-based endless scroller. The player guides a ghost chara
 
 ---
 
-### REQ-8 · Visual Style
+### REQ-8 · Visual Style: Night Haunt
 
-**As a player, I want a retro hand-drawn aesthetic so the game has a consistent look.**
+**As a player, I want a moody night-time look that suits the ghost, so the game has a distinct, consistent identity.**
 
-1. The background is a medium-blue (`#7ec8e3` or similar) canvas filling the full viewport width up to a maximum defined in config, with height fixed by config.
-2. A sketchy texture overlay (repeating CSS or canvas noise pattern) is drawn over the sky to replicate the hand-drawn feel in the reference image.
-3. Clouds are rendered as rounded rectangles (using `canvas` `arcTo` or `borderRadius`-equivalent path) filled with white at opacity 0.55–0.65.
-4. Three cloud layers scroll at different speeds (slowest at back, fastest at front) to create a parallax depth effect; layer speeds are defined in config.
-5. Pipes are drawn in a dark green (`#2d7a1f` or similar) with a lighter green highlight stripe to suggest the retro shading in the reference image.
-6. The HUD footer is a dark, semi-transparent bar (`rgba(0,0,0,0.55)` or similar) spanning the full canvas width, with white bold text.
-7. All rendering uses the HTML5 Canvas 2D API; no external image assets are required beyond `ghosty.png`.
+1. The sky is a vertical gradient from deep navy at the top to violet at the bottom (colours in config), filling the full canvas width, with height fixed by config.
+2. A pale moon with a soft glow sits in the upper sky, and a fixed field of small stars twinkles gently (star positions are computed once, not per frame).
+3. Clouds are soft lavender mist puffs: elliptical radial gradients that fade to transparent at their edges, at low opacity (at most 0.2 at their centre).
+4. Three mist layers scroll at different speeds (slowest at back, fastest at front) to create a parallax depth effect; layer speeds are defined in config.
+5. Pipes are drawn as stone pillars: a grey-violet shaft with a lit left edge, a shaded right edge, horizontal mortar lines and a dark outline, topped by a wider cap whose gap-facing edge glows lantern-yellow so the opening reads at a glance.
+6. The HUD footer is a near-opaque dark bar spanning the full canvas width, with a thin lantern-yellow line along its top and light text.
+7. Lantern yellow is the single accent colour. It is used only for the cap glow, the thin HUD and panel borders, and "New best".
+8. All rendering uses the HTML5 Canvas 2D API; no external image or font files are needed beyond `ghosty.png` (fonts are system fonts).
+9. This is an original look: it does not copy the art, colours or layout of any existing game.
 
 ---
 
@@ -140,9 +142,9 @@ Flappy Kiro is a browser-based endless scroller. The player guides a ghost chara
 
 Scope: desktop browsers at the default page size. Phone layout is out of scope.
 
-1. All overlay text has a contrast ratio of at least 4.5:1 against whatever is behind it, including clouds (WCAG 2.2, 1.4.3). It sits on a dark rounded panel rather than directly on the sky.
-2. The ghost is always distinguishable from the sky and clouds: its edge has a contrast of at least 3:1 against both (WCAG 2.2, 1.4.11).
-3. Pipe shafts have a contrast of at least 3:1 against the sky.
+1. All overlay text has a contrast ratio of at least 4.5:1 against whatever is behind it, including mist (WCAG 2.2, 1.4.3). It sits on a dark rounded panel rather than directly on the sky.
+2. The ghost is always distinguishable from the sky and mist: it has a contrast of at least 3:1 against both (WCAG 2.2, 1.4.11).
+3. Pillar edges have a contrast of at least 3:1 against what is behind them: the shaft against the sky, and the dark outline against the densest mist.
 4. Each fact appears once on screen. On the game-over screen the final score is shown large in the overlay and the HUD shows no text; the overlay shows "New best" (in the single accent colour) when the score beat the previous best, or "Best: N" otherwise, but never both.
 5. Overlays fade in with an ease-out curve, and the HUD score briefly grows and settles each time it goes up. Input works immediately, even while an overlay is still fading in.
 6. When the operating system asks for reduced motion (`prefers-reduced-motion: reduce`), the clouds stay still and overlays and the score appear without animation. Pipes and the ghost still move, because they are the game. The setting is followed live if it changes while the page is open.

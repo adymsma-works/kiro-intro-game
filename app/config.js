@@ -36,60 +36,80 @@ const BASE_CONFIG = {
   GHOST_TILT_MAX_DOWN:   25,    // degrees — maximum nose-down angle
   GHOST_TILT_MAX_UP:    -20,    // degrees — maximum nose-up angle (jump)
   GHOST_TILT_SPEED:       3,    // degrees/frame interpolation rate
-  GHOST_OUTLINE_COLOR: '#0b3550', // halo around the sprite (REQ-11.2)
-  GHOST_OUTLINE_BLUR:     3,    // px — halo softness
+  GHOST_OUTLINE_COLOR: 'rgba(190,210,255,0.85)', // ghostly glow around the sprite
+  GHOST_OUTLINE_BLUR:    14,    // px — glow softness
 
   // ── Pipe look ───────────────────────────────────────────
   PIPE_WIDTH:            70,    // px
   PIPE_CAP_WIDTH:        86,    // px — wider than shaft
   PIPE_CAP_HEIGHT:       24,    // px
-  PIPE_SHAFT_COLOR:    '#2a721d', // 3.2:1 against the sky (REQ-11.3)
-  PIPE_HIGHLIGHT_COLOR:'#4aad2a',
-  PIPE_HIGHLIGHT_WIDTH:  10,    // px — width of inner highlight stripe
-  PIPE_CAP_COLOR:      '#236316',
-  PIPE_OUTLINE_COLOR:  '#174510',
+  // Stone pillars. Shaft vs sky: 4.9:1 at the top, 4.0:1 at the bottom (REQ-11.3).
+  PIPE_SHAFT_COLOR:    '#857dae',
+  PIPE_HIGHLIGHT_COLOR:'#a59ecb',  // lit left edge
+  PIPE_HIGHLIGHT_WIDTH:  10,    // px — width of the lit stripe
+  PIPE_SHADOW_COLOR:   '#5f5886',  // shaded right edge
+  PIPE_SHADOW_WIDTH:     14,    // px
+  PIPE_BRICK_COLOR:    'rgba(21,18,31,0.35)', // mortar lines
+  PIPE_BRICK_HEIGHT:     22,    // px between mortar lines
+  PIPE_CAP_COLOR:      '#9b94c2',
+  PIPE_OUTLINE_COLOR:  '#15121f', // dark edge keeps pillars distinct over mist
   PIPE_OUTLINE_WIDTH:     2,    // px
+  PIPE_GLOW_COLOR:     '#ffc75a', // lantern glow on the gap-facing edge of each cap
+  PIPE_GLOW_WIDTH:        3,    // px
+  PIPE_GLOW_BLUR:        12,    // px
 
-  // ── Clouds: three parallax layers (index 0 = back, 2 = front) ──
+  // ── Mist clouds: three parallax layers (index 0 = back, 2 = front) ──
+  // Soft elliptical puffs; alpha is the density at each puff's centre, fading to 0 at its edge.
   CLOUD_LAYERS: [
-    { speed: 0.3, count: 4, minW: 110, maxW: 160, minH:  55, maxH:  75, alpha: 0.55 },
-    { speed: 0.6, count: 3, minW:  85, maxW: 130, minH:  40, maxH:  60, alpha: 0.60 },
-    { speed: 1.1, count: 3, minW:  65, maxW: 100, minH:  30, maxH:  48, alpha: 0.65 },
+    { speed: 0.3, count: 4, minW: 220, maxW: 320, minH:  70, maxH: 100, alpha: 0.12 },
+    { speed: 0.6, count: 3, minW: 170, maxW: 260, minH:  55, maxH:  80, alpha: 0.15 },
+    { speed: 1.1, count: 3, minW: 130, maxW: 200, minH:  40, maxH:  60, alpha: 0.18 },
   ],
-  CLOUD_CORNER_RADIUS:   18,    // px — arcTo radius for rounded rect
-  CLOUD_RGB:           '255,255,255', // cloud colour; each layer's alpha is applied on top
-  CLOUD_MIN_Y:           10,    // px — highest a cloud's top edge may sit
-  CLOUD_MAX_Y:          420,    // px — lowest a cloud's top edge may sit
+  CLOUD_RGB:           '190,180,235', // lavender mist
+  CLOUD_MIN_Y:           60,    // px — highest a puff's top edge may sit
+  CLOUD_MAX_Y:          470,    // px — lowest a puff's top edge may sit
 
-  // ── Sky and sketch texture ──────────────────────────────
-  SKY_COLOR:           '#7ec8e3',
-  SKETCH_ALPHA:          0.07,  // opacity of the sketch overlay pass
-  SKETCH_COLOR:        '#0b3550',
-  SKETCH_LINE_COUNT:    900,
-  SKETCH_LINE_MIN_LEN:    6,    // px
-  SKETCH_LINE_MAX_LEN:   34,    // px
-  SKETCH_LINE_WIDTH:      1.2,  // px
-  SKETCH_ANGLE_JITTER:    0.35, // radians either side of vertical
+  // ── Night sky ───────────────────────────────────────────
+  SKY_COLOR:           '#0b1030', // top of the sky gradient (also the loading screen)
+  SKY_BOTTOM_COLOR:    '#2b1d52', // bottom of the sky gradient
+  MOON_X:               640,    // px — moon centre
+  MOON_Y:               105,    // px
+  MOON_RADIUS:           42,    // px
+  MOON_COLOR:          '#f4ecc8',
+  MOON_GLOW_RADIUS:     150,    // px — soft halo around the moon
+  MOON_GLOW_COLOR:     'rgba(244,236,200,0.22)',
+  MOON_GLOW_FADE:      'rgba(244,236,200,0)', // glow colour at its outer edge
+  STAR_COUNT:            90,
+  STAR_COLOR:          '255,250,235', // r,g,b; alpha comes from the twinkle
+  STAR_MIN_SIZE:          1,    // px
+  STAR_MAX_SIZE:          2.4,  // px
+  STAR_MAX_Y:           380,    // px — stars only in the upper sky
+  STAR_MIN_ALPHA:         0.25,
+  STAR_MAX_ALPHA:         0.95,
+  STAR_TWINKLE_SPEED:     0.0025, // radians/ms — how fast stars twinkle
 
   // ── HUD ─────────────────────────────────────────────────
-  HUD_COLOR:           'rgba(0,0,0,0.55)',
-  HUD_FONT:            'bold 20px monospace',
-  HUD_TEXT_COLOR:      '#ffffff',
+  HUD_COLOR:           'rgba(6,8,22,0.92)',
+  HUD_BORDER_COLOR:    'rgba(255,199,90,0.35)', // thin lantern line on top of the bar
+  HUD_FONT:            'bold 20px "Trebuchet MS", ui-rounded, system-ui, sans-serif',
+  HUD_TEXT_COLOR:      '#e8e4f5', // 15.7:1 on the bar
 
   // ── Overlays ────────────────────────────────────────────
-  OVERLAY_BG:          'rgba(0,0,0,0.30)',  // full-screen dim; text contrast comes from the panel
-  OVERLAY_TITLE_FONT:  'bold 42px monospace',
-  OVERLAY_BODY_FONT:   '20px monospace',
-  OVERLAY_TEXT_COLOR:  '#ffffff',
+  OVERLAY_BG:          'rgba(0,0,0,0.35)',  // full-screen dim; text contrast comes from the panel
+  OVERLAY_TITLE_FONT:  'italic bold 48px Georgia, "Times New Roman", serif',
+  OVERLAY_TITLE_COLOR: '#f4ecc8', // moonlight, 15.4:1 on the panel
+  OVERLAY_BODY_FONT:   '20px "Trebuchet MS", ui-rounded, system-ui, sans-serif',
+  OVERLAY_TEXT_COLOR:  '#e8e4f5', // 14.7:1 on the panel
   OVERLAY_LINE_SPACING:  36,    // px between overlay body lines
   OVERLAY_TITLE_GAP:     56,    // px — line height of the overlay title
-  OVERLAY_SCORE_FONT:  'bold 64px monospace',
+  OVERLAY_SCORE_FONT:  'bold 64px "Trebuchet MS", ui-rounded, system-ui, sans-serif',
   OVERLAY_SCORE_LINE_HEIGHT: 76, // px — line height of the big final score
-  OVERLAY_PANEL_COLOR: 'rgba(8,32,48,0.82)',
+  OVERLAY_PANEL_COLOR: 'rgba(10,8,28,0.82)',
+  OVERLAY_PANEL_BORDER_COLOR: 'rgba(255,199,90,0.35)',
   OVERLAY_PANEL_PADDING: 28,   // px around the overlay text
   OVERLAY_PANEL_RADIUS:  16,   // px — panel corner radius
   OVERLAY_CENTER_Y:     170,   // px — panel centre; above the ghost's start row so the ghost stays visible
-  ACCENT_COLOR:        '#ffd75e', // the single accent: used only for "New best"
+  ACCENT_COLOR:        '#ffc75a', // lantern yellow, the single accent: "New best" (11.8:1 on the panel)
 
   // ── Text ────────────────────────────────────────────────
   TITLE_TEXT:          'Flappy Kiro',
@@ -167,13 +187,12 @@ function validateConfig(cfg) {
     fail(`PIPE_INTERVAL (${cfg.PIPE_INTERVAL}) must be at most half of CANVAS_WIDTH ` +
       `(${cfg.CANVAS_WIDTH / 2}) so two pipe pairs are on screen.`);
   }
-  if (!(cfg.SKETCH_LINE_MIN_LEN <= cfg.SKETCH_LINE_MAX_LEN)) {
-    fail('SKETCH_LINE_MIN_LEN must not exceed SKETCH_LINE_MAX_LEN.');
+  if (!(cfg.STAR_MIN_SIZE <= cfg.STAR_MAX_SIZE)) fail('STAR_MIN_SIZE must not exceed STAR_MAX_SIZE.');
+  if (!(cfg.STAR_MIN_ALPHA >= 0 && cfg.STAR_MIN_ALPHA <= cfg.STAR_MAX_ALPHA && cfg.STAR_MAX_ALPHA <= 1)) {
+    fail('Star alphas must satisfy 0 <= STAR_MIN_ALPHA <= STAR_MAX_ALPHA <= 1.');
   }
+  if (!(cfg.STAR_COUNT >= 0)) fail(`STAR_COUNT must be 0 or more (got ${cfg.STAR_COUNT}).`);
   if (!(cfg.CLOUD_MIN_Y <= cfg.CLOUD_MAX_Y)) fail('CLOUD_MIN_Y must not exceed CLOUD_MAX_Y.');
-  if (!(cfg.SKETCH_ALPHA >= 0 && cfg.SKETCH_ALPHA <= 1)) {
-    fail(`SKETCH_ALPHA must be between 0 and 1 (got ${cfg.SKETCH_ALPHA}).`);
-  }
   cfg.CLOUD_LAYERS.forEach((layer, i) => {
     if (!(layer.minW <= layer.maxW)) fail(`CLOUD_LAYERS[${i}].minW must not exceed maxW.`);
     if (!(layer.minH <= layer.maxH)) fail(`CLOUD_LAYERS[${i}].minH must not exceed maxH.`);
@@ -261,4 +280,5 @@ const DERIVED = Object.freeze({
   EASE_OUT:           (t) => 1 - (1 - t) ** 3,  // cubic ease-out, t in [0, 1]
   MS_PER_SECOND:      1000,
   HALF:               0.5,   // for centring text and sprites
+  TWO:                2,     // full circle = Math.PI * TWO; diameter = radius * TWO
 });

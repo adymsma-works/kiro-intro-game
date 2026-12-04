@@ -70,60 +70,80 @@ const BASE_CONFIG = {
   GHOST_TILT_MAX_DOWN:   25,    // degrees — maximum nose-down angle
   GHOST_TILT_MAX_UP:    -20,    // degrees — maximum nose-up angle (jump)
   GHOST_TILT_SPEED:       3,    // degrees/frame interpolation rate
-  GHOST_OUTLINE_COLOR: '#0b3550', // halo around the sprite (REQ-11.2)
-  GHOST_OUTLINE_BLUR:     3,    // px — halo softness
+  GHOST_OUTLINE_COLOR: 'rgba(190,210,255,0.85)', // ghostly glow around the sprite
+  GHOST_OUTLINE_BLUR:    14,    // px — glow softness
 
   // ── Pipe look ───────────────────────────────────────────
   PIPE_WIDTH:            70,    // px
   PIPE_CAP_WIDTH:        86,    // px — wider than shaft
   PIPE_CAP_HEIGHT:       24,    // px
-  PIPE_SHAFT_COLOR:    '#2a721d', // 3.2:1 against the sky (REQ-11.3)
-  PIPE_HIGHLIGHT_COLOR:'#4aad2a',
-  PIPE_HIGHLIGHT_WIDTH:  10,    // px — width of inner highlight stripe
-  PIPE_CAP_COLOR:      '#236316',
-  PIPE_OUTLINE_COLOR:  '#174510',
+  // Stone pillars. Shaft vs sky: 4.9:1 at the top, 4.0:1 at the bottom (REQ-11.3).
+  PIPE_SHAFT_COLOR:    '#857dae',
+  PIPE_HIGHLIGHT_COLOR:'#a59ecb',  // lit left edge
+  PIPE_HIGHLIGHT_WIDTH:  10,    // px — width of the lit stripe
+  PIPE_SHADOW_COLOR:   '#5f5886',  // shaded right edge
+  PIPE_SHADOW_WIDTH:     14,    // px
+  PIPE_BRICK_COLOR:    'rgba(21,18,31,0.35)', // mortar lines
+  PIPE_BRICK_HEIGHT:     22,    // px between mortar lines
+  PIPE_CAP_COLOR:      '#9b94c2',
+  PIPE_OUTLINE_COLOR:  '#15121f', // dark edge keeps pillars distinct over mist
   PIPE_OUTLINE_WIDTH:     2,    // px
+  PIPE_GLOW_COLOR:     '#ffc75a', // lantern glow on the gap-facing edge of each cap
+  PIPE_GLOW_WIDTH:        3,    // px
+  PIPE_GLOW_BLUR:        12,    // px
 
-  // ── Clouds: three parallax layers (index 0 = back, 2 = front) ──
+  // ── Mist clouds: three parallax layers (index 0 = back, 2 = front) ──
+  // Soft elliptical puffs; alpha is the density at each puff's centre, fading to 0 at its edge.
   CLOUD_LAYERS: [
-    { speed: 0.3, count: 4, minW: 110, maxW: 160, minH:  55, maxH:  75, alpha: 0.55 },
-    { speed: 0.6, count: 3, minW:  85, maxW: 130, minH:  40, maxH:  60, alpha: 0.60 },
-    { speed: 1.1, count: 3, minW:  65, maxW: 100, minH:  30, maxH:  48, alpha: 0.65 },
+    { speed: 0.3, count: 4, minW: 220, maxW: 320, minH:  70, maxH: 100, alpha: 0.12 },
+    { speed: 0.6, count: 3, minW: 170, maxW: 260, minH:  55, maxH:  80, alpha: 0.15 },
+    { speed: 1.1, count: 3, minW: 130, maxW: 200, minH:  40, maxH:  60, alpha: 0.18 },
   ],
-  CLOUD_CORNER_RADIUS:   18,    // px — arcTo radius for rounded rect
-  CLOUD_RGB:           '255,255,255', // cloud colour; each layer's alpha is applied on top
-  CLOUD_MIN_Y:           10,    // px — highest a cloud's top edge may sit
-  CLOUD_MAX_Y:          420,    // px — lowest a cloud's top edge may sit
+  CLOUD_RGB:           '190,180,235', // lavender mist
+  CLOUD_MIN_Y:           60,    // px — highest a puff's top edge may sit
+  CLOUD_MAX_Y:          470,    // px — lowest a puff's top edge may sit
 
-  // ── Sky and sketch texture ──────────────────────────────
-  SKY_COLOR:           '#7ec8e3',
-  SKETCH_ALPHA:          0.07,  // opacity of the sketch overlay pass
-  SKETCH_COLOR:        '#0b3550',
-  SKETCH_LINE_COUNT:    900,
-  SKETCH_LINE_MIN_LEN:    6,    // px
-  SKETCH_LINE_MAX_LEN:   34,    // px
-  SKETCH_LINE_WIDTH:      1.2,  // px
-  SKETCH_ANGLE_JITTER:    0.35, // radians either side of vertical
+  // ── Night sky ───────────────────────────────────────────
+  SKY_COLOR:           '#0b1030', // top of the sky gradient (also the loading screen)
+  SKY_BOTTOM_COLOR:    '#2b1d52', // bottom of the sky gradient
+  MOON_X:               640,    // px — moon centre
+  MOON_Y:               105,    // px
+  MOON_RADIUS:           42,    // px
+  MOON_COLOR:          '#f4ecc8',
+  MOON_GLOW_RADIUS:     150,    // px — soft halo around the moon
+  MOON_GLOW_COLOR:     'rgba(244,236,200,0.22)',
+  MOON_GLOW_FADE:      'rgba(244,236,200,0)', // glow colour at its outer edge
+  STAR_COUNT:            90,
+  STAR_COLOR:          '255,250,235', // r,g,b; alpha comes from the twinkle
+  STAR_MIN_SIZE:          1,    // px
+  STAR_MAX_SIZE:          2.4,  // px
+  STAR_MAX_Y:           380,    // px — stars only in the upper sky
+  STAR_MIN_ALPHA:         0.25,
+  STAR_MAX_ALPHA:         0.95,
+  STAR_TWINKLE_SPEED:     0.0025, // radians/ms — how fast stars twinkle
 
   // ── HUD ─────────────────────────────────────────────────
-  HUD_COLOR:           'rgba(0,0,0,0.55)',
-  HUD_FONT:            'bold 20px monospace',
-  HUD_TEXT_COLOR:      '#ffffff',
+  HUD_COLOR:           'rgba(6,8,22,0.92)',
+  HUD_BORDER_COLOR:    'rgba(255,199,90,0.35)', // thin lantern line on top of the bar
+  HUD_FONT:            'bold 20px "Trebuchet MS", ui-rounded, system-ui, sans-serif',
+  HUD_TEXT_COLOR:      '#e8e4f5', // 15.7:1 on the bar
 
   // ── Overlays ────────────────────────────────────────────
-  OVERLAY_BG:          'rgba(0,0,0,0.30)',  // full-screen dim; text contrast comes from the panel
-  OVERLAY_TITLE_FONT:  'bold 42px monospace',
-  OVERLAY_BODY_FONT:   '20px monospace',
-  OVERLAY_TEXT_COLOR:  '#ffffff',
+  OVERLAY_BG:          'rgba(0,0,0,0.35)',  // full-screen dim; text contrast comes from the panel
+  OVERLAY_TITLE_FONT:  'italic bold 48px Georgia, "Times New Roman", serif',
+  OVERLAY_TITLE_COLOR: '#f4ecc8', // moonlight, 15.4:1 on the panel
+  OVERLAY_BODY_FONT:   '20px "Trebuchet MS", ui-rounded, system-ui, sans-serif',
+  OVERLAY_TEXT_COLOR:  '#e8e4f5', // 14.7:1 on the panel
   OVERLAY_LINE_SPACING:  36,    // px between overlay body lines
   OVERLAY_TITLE_GAP:     56,    // px — line height of the overlay title
-  OVERLAY_SCORE_FONT:  'bold 64px monospace',
+  OVERLAY_SCORE_FONT:  'bold 64px "Trebuchet MS", ui-rounded, system-ui, sans-serif',
   OVERLAY_SCORE_LINE_HEIGHT: 76, // px — line height of the big final score
-  OVERLAY_PANEL_COLOR: 'rgba(8,32,48,0.82)',
+  OVERLAY_PANEL_COLOR: 'rgba(10,8,28,0.82)',
+  OVERLAY_PANEL_BORDER_COLOR: 'rgba(255,199,90,0.35)',
   OVERLAY_PANEL_PADDING: 28,   // px around the overlay text
   OVERLAY_PANEL_RADIUS:  16,   // px — panel corner radius
   OVERLAY_CENTER_Y:     170,   // px — panel centre; above the ghost's start row so the ghost stays visible
-  ACCENT_COLOR:        '#ffd75e', // the single accent: used only for "New best"
+  ACCENT_COLOR:        '#ffc75a', // lantern yellow, the single accent: "New best" (11.8:1 on the panel)
 
   // ── Text ────────────────────────────────────────────────
   TITLE_TEXT:          'Flappy Kiro',
@@ -177,6 +197,7 @@ const DERIVED = Object.freeze({
   EASE_OUT:           (t) => 1 - (1 - t) ** 3,  // cubic ease-out, t in [0, 1]
   MS_PER_SECOND:      1000,
   HALF:               0.5,   // for centring text and sprites
+  TWO:                2,     // full circle = Math.PI * TWO; diameter = radius * TWO
 });
 ```
 
@@ -198,8 +219,8 @@ Returns one plain-language message per broken rule, or an empty array. Rules:
 | `0 <= GHOST_HITBOX_INSET` and `2 * GHOST_HITBOX_INSET < min(GHOST_WIDTH, GHOST_HEIGHT)` | CP-6: hitbox smaller than the sprite but not empty |
 | `PIPE_CAP_WIDTH >= PIPE_WIDTH` | the cap is wider than the shaft |
 | `CANVAS_WIDTH / PIPE_INTERVAL >= 2` | REQ-3.6: at least two pipe pairs on screen |
-| `SKETCH_LINE_MIN_LEN <= SKETCH_LINE_MAX_LEN`, `CLOUD_MIN_Y <= CLOUD_MAX_Y`, and each cloud layer's `minW <= maxW`, `minH <= maxH` | random ranges must not be empty |
-| `SKETCH_ALPHA` and every cloud layer `alpha` are within `[0, 1]` | valid opacity |
+| `STAR_MIN_SIZE <= STAR_MAX_SIZE`, `CLOUD_MIN_Y <= CLOUD_MAX_Y`, and each cloud layer's `minW <= maxW`, `minH <= maxH` | random ranges must not be empty |
+| `0 <= STAR_MIN_ALPHA <= STAR_MAX_ALPHA <= 1`, `STAR_COUNT >= 0`, and every cloud layer `alpha` within `[0, 1]` | valid opacity and counts |
 | `GHOST_TILT_MAX_UP <= 0 <= GHOST_TILT_MAX_DOWN` | tilt directions are not swapped |
 | `0 < OVERLAY_CENTER_Y < PLAY_HEIGHT` | the overlay panel stays in the play area |
 | `OVERLAY_FADE_MS >= 0`, `SCORE_POP_MS >= 0`, `GHOST_OUTLINE_BLUR >= 0`, `SCORE_POP_SCALE >= 1` | motion and halo values make sense |
@@ -250,7 +271,7 @@ const state = {
 
   clouds: [],               // array of Cloud objects per layer
 
-  frameCount:   0,          // used for seeding sketch texture jitter
+  frameCount:   0,          // frames played this game
 };
 ```
 
@@ -302,8 +323,8 @@ Called every frame regardless of phase. All drawing is on the single `<canvas>` 
 **Draw order (back to front):**
 
 1. Clear canvas with `CONFIG.SKY_COLOR`.
-2. Draw sketch texture overlay (low-alpha noise or cross-hatch pass).
-3. Draw cloud layers (back → front) using `drawCloud()`.
+2. Draw the moon, its glow and the stars (part of `drawNightSky()`).
+3. Draw mist layers (back → front) using `drawCloud()`.
 4. Draw all pipe pairs using `drawPipePair()`.
 5. Draw ghost sprite using `drawGhost()`.
 6. Draw HUD footer using `drawHUD()`.
@@ -312,14 +333,14 @@ Called every frame regardless of phase. All drawing is on the single `<canvas>` 
 
 ### 8. `drawPipePair(pipe)`
 
-Draws two pipe segments (top and bottom). Each segment consists of:
-- Shaft: filled rectangle in `PIPE_SHAFT_COLOR`.
-- Highlight stripe: narrow rectangle in `PIPE_HIGHLIGHT_COLOR` on the inner vertical edge.
-- Cap: wider filled rectangle at the inner end.
+Draws two stone pillars (top and bottom) with `drawPipeSegment(shaft, cap, rimY)`. Each segment:
+- Shaft: `PIPE_SHAFT_COLOR`, a lit stripe (`PIPE_HIGHLIGHT_COLOR`) on the left edge, a shaded stripe (`PIPE_SHADOW_COLOR`) on the right edge, horizontal mortar lines every `PIPE_BRICK_HEIGHT` px aligned to the gap-facing end, and a `PIPE_OUTLINE_COLOR` outline.
+- Cap: wider rectangle at the inner end in `PIPE_CAP_COLOR` with a lit stripe and outline.
+- Lantern rim: a `PIPE_GLOW_WIDTH` line in `PIPE_GLOW_COLOR` along the cap's gap-facing edge (`rimY`), with `shadowBlur = PIPE_GLOW_BLUR`.
 
 ### 9. `drawCloud(cloud)`
 
-Draws a rounded rectangle path with `arcTo`, filled `rgba(255,255,255, alpha)`.
+Draws one mist puff: a unit-circle radial gradient (built once per layer at boot, from `CLOUD_RGB` at the layer's `alpha` to fully transparent) scaled to the puff's `w × h` box, so it fades to nothing at its edge.
 
 ### 10. `drawGhost()`
 
@@ -329,9 +350,9 @@ Saves canvas state, translates to ghost centre, rotates by `state.ghost.tilt` de
 
 Fills the footer bar, then draws "Score: N | High: N" in `HUD_FONT` centred horizontally.
 
-### 12. `drawSketchOverlay()`
+### 12. `drawNightSky(now)`
 
-Draws a fixed number of short random line segments in a very low alpha dark colour to replicate the hand-drawn texture. Uses a seeded position list computed once at startup (not random per-frame) to avoid flickering.
+Replaces the sketch overlay. Paints the **whole canvas** with the sky gradient (`SKY_COLOR` → `SKY_BOTTOM_COLOR`, built once at boot); painting under the HUD too matters, because the HUD bar is translucent and would otherwise show the previous frame. Then draws the moon glow and moon (`MOON_*`), then `STAR_COUNT` stars at positions computed once at boot. Each star's alpha moves between `STAR_MIN_ALPHA` and `STAR_MAX_ALPHA` on a sine wave (`STAR_TWINKLE_SPEED`, random phase per star); with reduced motion on, stars stay at `STAR_MAX_ALPHA`.
 
 ### 13. Game Loop — `gameLoop(timestamp)`
 
@@ -400,7 +421,7 @@ The following invariants must hold at all times and can be asserted in tests or 
 
 **CP-9 · No out-of-bounds cloud wrap** — After each cloud update, every cloud satisfies `cloud.x > -cloud.w` (not off-left without wrapping) and `cloud.x < CONFIG.CANVAS_WIDTH + cloud.w` (not spawned off-right beyond one width). The wrap repositions the cloud to `CANVAS_WIDTH` when `cloud.x + cloud.w < 0`.
 
-**CP-10 · Render layer order** — The draw order specified in `render()` is never violated: sky < sketch < clouds < pipes < ghost < HUD < overlays. No component draws outside its designated layer.
+**CP-10 · Render layer order** — The draw order specified in `render()` is never violated: sky gradient < moon and stars < mist < pipes < ghost < HUD < overlays. No component draws outside its designated layer.
 
 **CP-11 · Config safety** — The `CONFIG` the game runs with always passes `validateConfig()`. If a preset or URL override produces an invalid config, every problem is logged with `console.error` and the game runs with `BASE_CONFIG`. `CONFIG`, its `CLOUD_LAYERS` entries, and `DERIVED` are frozen: assigning to any of them has no effect (and throws in strict mode).
 
@@ -418,11 +439,11 @@ Desktop browser only. All values below are `CONFIG` keys; nothing new is hard-co
 
 1. Dim the play area with `OVERLAY_BG` (lighter than before: the panel now carries the contrast).
 2. Measure every item with `ctx.measureText`; the panel is the widest item plus `2 × OVERLAY_PANEL_PADDING` wide, and the sum of `lineHeight`s plus `2 × OVERLAY_PANEL_PADDING` tall, centred horizontally with its vertical centre at `OVERLAY_CENTER_Y`, which sits above the ghost's start row so the ghost stays visible on the start screen (REQ-1.3).
-3. Fill a rounded rectangle (`OVERLAY_PANEL_RADIUS`) with `OVERLAY_PANEL_COLOR`. The rounded-rectangle path is shared with `drawCloud()` through one helper, `roundedRectPath(x, y, w, h, r)`.
+3. Fill a rounded rectangle (`OVERLAY_PANEL_RADIUS`) with `OVERLAY_PANEL_COLOR`. The path comes from the helper `roundedRectPath(x, y, w, h, r)`. A 1 px `OVERLAY_PANEL_BORDER_COLOR` line outlines the panel.
 4. Draw each item centred in its own line box.
 5. The whole overlay is drawn at `ctx.globalAlpha = alpha` (see Motion).
 
-Measured worst case (panel over two stacked clouds): white text 11.8:1, accent 8.5:1.
+Measured worst case (panel over the densest mist): title 15.4:1, body text 14.7:1, accent 11.8:1. The title uses `OVERLAY_TITLE_COLOR`.
 
 **Start overlay:** title (`OVERLAY_TITLE_FONT`, line height `OVERLAY_TITLE_GAP`), then `START_PROMPT`.
 
@@ -435,7 +456,7 @@ Measured worst case (panel over two stacked clouds): white text 11.8:1, accent 8
 
 ### Ghost halo
 
-`drawGhost()` sets `ctx.shadowColor = GHOST_OUTLINE_COLOR`, `ctx.shadowBlur = GHOST_OUTLINE_BLUR`, zero offsets, before `drawImage`, inside the existing `save()/restore()`. Halo contrast: 10.4:1 on the front cloud, 6.9:1 on the sky.
+`drawGhost()` sets `ctx.shadowColor = GHOST_OUTLINE_COLOR`, `ctx.shadowBlur = GHOST_OUTLINE_BLUR`, zero offsets, before `drawImage`, inside the existing `save()/restore()`. Here the halo is a soft pale glow rather than a dark edge: on a night sky the white sprite itself carries the contrast (15:1 on the sky, 5.7:1 on the densest mist).
 
 ### Motion
 
@@ -459,8 +480,8 @@ Pipes, the ghost and its tilt still move: they are the game itself.
 
 No logo, mark or lookalike shape of Kiro or any other company. "Kiro" appears only as plain text in `TITLE_TEXT`.
 
-**CP-13 · Readable at all times** — Overlay text is drawn only on `OVERLAY_PANEL_COLOR`, never directly on the sky, and the measured worst-case contrast is at least 4.5:1 (text) and 3:1 (ghost halo against cloud, pipe shaft against sky). A colour change in `CONFIG` must be re-measured.
+**CP-13 · Readable at all times** — Overlay text is drawn only on `OVERLAY_PANEL_COLOR`, never directly on the sky, and the measured worst-case contrast is at least 4.5:1 (text) and 3:1 (ghost against mist, pillar shaft against sky, pillar outline against the densest mist: measured 3.26:1). A colour change in `CONFIG` must be re-measured.
 
-**CP-14 · Motion is optional** — With reduced motion on, every cloud's `x` is unchanged between frames, overlay alpha is `1` and the HUD is never scaled. No input is ever ignored because an animation is running.
+**CP-14 · Motion is optional** — With reduced motion on, every cloud's `x` is unchanged between frames, stars do not twinkle, overlay alpha is `1` and the HUD is never scaled. No input is ever ignored because an animation is running.
 
 **CP-15 · Each fact once** — In the `'gameover'` phase the score appears once (overlay) and the HUD bar has no text; "New best" and "Best: N" are never shown together.

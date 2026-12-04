@@ -231,3 +231,27 @@ Create the directory layout and stub files:
 - Pressing Space during the game-over fade restarts the game immediately.
 - Contrast values in the design are re-measured from the final colours and still pass.
 - No console errors; the TASK-15 acceptance checks still pass.
+
+---
+
+## TASK-17 · Night haunt redesign
+
+**Requirements:** REQ-8 (rewritten), REQ-11
+**Design refs:** `BASE_CONFIG` (night sky, mist, pillars, HUD, overlays), `drawNightSky()`, `drawCloud()`, `drawPipePair()`, Visual Polish, CP-10, CP-13, CP-14
+
+Supersedes the visual parts of TASK-3 (sketch overlay), TASK-4 (cloud look; movement and wrapping are unchanged) and TASK-7 (pipe look; geometry and collision are unchanged).
+
+- Replace the sketch texture with `drawNightSky()`: full-canvas gradient, moon with glow, twinkling stars.
+- Draw clouds as soft mist puffs using per-layer radial gradients built once at boot.
+- Draw pipes as stone pillars with mortar lines, outline and a lantern-glow rim on each cap.
+- Restyle the HUD (dark bar, thin accent line) and overlays (serif moonlight title, panel border); system fonts only.
+- Ghost halo becomes a soft pale glow.
+- Change the page background in `style.css` to the new top sky colour.
+- Regenerate the `BASE_CONFIG` and `DERIVED` blocks in this design from `config.js`.
+
+**Acceptance:**
+- Start, play and game-over screenshots show the night look; the ghost is visible on the start screen; no smeared HUD text during the score pop.
+- Measured contrast: overlay text >= 4.5:1, ghost >= 3:1 on the densest mist, pillar shaft >= 3:1 on the sky, pillar outline >= 3:1 on the densest mist.
+- With reduced motion: no star twinkle, no mist movement, overlays at full opacity; pipes still move.
+- All TASK-15 and TASK-16 acceptance checks still pass; no console errors.
+

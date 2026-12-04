@@ -13,7 +13,7 @@ body {
 }
 
 body {
-  background: #7ec8e3; /* CONFIG.SKY_COLOR */
+  background: #0b1030; /* CONFIG.SKY_COLOR */
   font-family: monospace;
   color: #ffffff;
   overflow: hidden;
@@ -37,7 +37,8 @@ main {
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 60px rgba(120, 100, 200, 0.25);
+  border-radius: 6px;
 }
 
 #loading {
