@@ -14,16 +14,18 @@ Physics runs in grid cells, converted from `app/` (800×600 px canvas → 80×24
 | `SPEED` | 0.3 cols/frame | 3 px |
 | `GAP` | 7 rows | 160 px |
 | `INTERVAL` | 28 cols | 280 px |
-| `PIPE_W` | 6 cols (cap; shaft 4) | 86 / 70 px |
-| `MIN_TOP`, `MAX_TOP` | 2, 14 rows | keeps the gap above the HUD |
 | `GX` | 18 | ghost column (~25 %) |
+
+Pillars are fixed at 6 columns (cap; shaft 4). The gap top is random in `2 … H-5-GAP`, so a `?GAP=` override
+always leaves the gap above the HUD.
 
 ## Frame
 `loop(now)`: `k = min(now - last, 50) / 16.67`; `update(k)`; `draw()`; `requestAnimationFrame(loop)`.
 
-`draw()` fills two flat arrays, `ch` (characters) and `cl` (class: `''`, `p`, `a`, `h`) in layer order:
-stars → moon → mist → pillars → ghost → HUD → overlay. Then each row is run-length encoded into
-`<span class=x>…</span>` runs and the whole string is written once with `innerHTML`. Art uses no `<`, `>` or `&`.
+`draw()` fills one flat array `g` of 2-character cells, class + character (class `b` base, `p`, `a`, `h`), in layer
+order: stars → moon → mist → pillars → ghost → HUD → overlay. `put()` takes multi-line art split on `\n`.
+Each run of one class becomes a `<span class=x>`, and the whole string is written once with `innerHTML`.
+Art uses no `<`, `>` or `&`.
 
 ## Colours (page `#0b1030`)
 | Use | Class | Colour |
@@ -48,7 +50,8 @@ stars → moon → mist → pillars → ghost → HUD → overlay. Then each row
 Flap 300→600 Hz 0.12 s; game over 400→80 Hz 0.6 s.
 
 ## Scaling
-On resize: `font-size = min(innerWidth / (W·0.6), innerHeight / (H·1.2))`, line-height 1.2.
+CSS only: `font: min(2vw, 3.3vh)/1.2 monospace` fits 80 × 24 cells (≈ 0.6 em wide, 1.2 em high) with a small
+margin. No resize handler. Trade-off: a `?W=` or `?H=` override does not rescale.
 
 ## Trade-offs
 No presets, no validator, no images, no WAVs: these are where the 534 KB went.

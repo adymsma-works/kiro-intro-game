@@ -1,168 +1,112 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang=en><meta charset=utf-8>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flappy Kiro ASCII</title>
 <style>
-html,body{margin:0;height:100%;background:#0b1030;overflow:hidden}
-body{display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
-pre{margin:0;font:16px/1.2 monospace;color:#5d63a0;user-select:none}
+body{margin:0;height:100vh;background:#0b1030;display:grid;place-items:center;overflow:hidden;cursor:pointer;touch-action:none}
+pre{font:min(2vw,3.3vh)/1.2 monospace;color:#5d63a0;user-select:none}
 .p{color:#9b94c2}.a{color:#ffc75a}.h{color:#f4ecc8}
-</style></head><body>
-<pre id="s" role="img" aria-label="Flappy Kiro, ASCII edition"></pre>
+</style>
+<pre id=S aria-label="Flappy Kiro"></pre>
 <script>
-'use strict';
-// Every tuneable value. Units are grid cells and frames (60 fps). Try ?GAP=9&SPEED=.2
-const C = { W: 80, H: 24, GRAVITY: .02, JUMP: -.36, SPEED: .3, GAP: 7, INTERVAL: 28,
-  PIPE_W: 6, MIN_TOP: 2, MAX_TOP: 14, GX: 18 };
+// Units: grid cells, 60 fps frames. Try ?GAP=9
+const C = { W: 80, H: 24, GRAVITY: .02, JUMP: -.36, SPEED: .3, GAP: 7, INTERVAL: 28, GX: 18 };
 for (const [k, v] of new URLSearchParams(location.search)) if (k in C && v && !isNaN(v)) C[k] = +v;
+const { W, H, GX } = C, R = Math.random;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const twinkle = () => '.*+'[R() * 3 | 0], row = () => 3 + R() * 18 | 0;
+const stars = [...Array(45)].map(() => [R() * W | 0, R() * (H - 6) | 0, twinkle()]);
+const mist = [1, 1, 1, 1, 2, 2, 2, 4, 4, 4].map(f => [f / 10, '~-~~-~~~'.slice(0, 4 + f), R() * W, row()]);
+const g = Array(W * H), TAP = 'Space / click / tap to ';  // g cell = class + char
+let state = 'start', y = 9, vy = 0, pipes = [], score, best, deadAt, last, tw = 0, ac, high = 0;
+try { high = +localStorage.fk || 0 } catch (e) {}
 
-const W = C.W, H = C.H, S = document.getElementById('s');
-const UP = [' .-. ', '(^o^)', '/\\/\\/'], DOWN = [' .-. ', '(o o)', '\\/\\/\\'];
-const MOON = [' .--.', '(    )', " '--'"];
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const rnd = (a, b) => a + Math.random() * (b - a);
-const ch = Array(W * H), cl = Array(W * H);
-let state = 'start', y, vy, pipes, score, deadAt = 0, last = 0, tw = 0, ac;
-let high = 0, best = false;
-try { high = +localStorage.flappyKiroAscii || 0; } catch (e) {}
-
-const stars = Array.from({ length: 45 }, () => ({ x: rnd(0, W) | 0, y: rnd(0, H - 6) | 0, c: '.*+'[rnd(0, 3) | 0] }));
-const mist = [];
-[[.1, 4, '~~-~~~-~~~~'], [.2, 3, '-~~~~-~~'], [.37, 3, '~-~~-']].forEach(([f, n, s]) => {
-  for (let i = 0; i < n; i++) mist.push({ f, s, x: rnd(0, W), y: rnd(3, H - 3) | 0 });
-});
-
+// Square-wave slide f1 to f2 Hz; silent if audio is blocked.
 function beep(f1, f2, d) {
   try {
     ac = ac || new AudioContext();
-    ac.resume();
-    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-    o.type = 'square';
-    o.frequency.setValueAtTime(f1, t);
-    o.frequency.exponentialRampToValueAtTime(f2, t + d);
-    g.gain.setValueAtTime(.06, t);
-    g.gain.exponentialRampToValueAtTime(.001, t + d);
-    o.connect(g).connect(ac.destination);
-    o.start(t); o.stop(t + d);
+    const o = new OscillatorNode(ac, { type: 'square' }), v = ac.createGain(), t = ac.currentTime;
+    for (const [a, p, q] of [[o.frequency, f1, f2], [v.gain, .06, .001]]) a.setValueAtTime(p, t), a.exponentialRampToValueAtTime(q, t + d);
+    o.connect(v).connect(ac.destination); o.start(); o.stop(t + d);
   } catch (e) {}
 }
 
-function reset() {
-  y = H / 2 - 3; vy = 0; score = 0;
-  pipes = [{ x: W, top: newTop(), scored: false }];
-}
-const newTop = () => rnd(C.MIN_TOP, C.MAX_TOP + 1) | 0;
+const newPipe = () => ({ x: W, top: 2 + R() * (H - 4 - C.GAP) | 0 });
 
 function flap() {
-  if (state === 'over' && performance.now() - deadAt < 400) return;
-  if (state !== 'play') { reset(); state = 'play'; }
-  vy = C.JUMP;
-  beep(300, 600, .12);
-}
-
-function die() {
-  state = 'over'; deadAt = performance.now();
-  beep(400, 80, .6);
-  if (best = score > high) { high = score; try { localStorage.flappyKiroAscii = high; } catch (e) {} }
-}
-
-function hit() {
-  const r = Math.floor(y), a = C.GX + 1, b = C.GX + 3;
-  if (r + 2 >= H - 1) return true;
-  return pipes.some(p => {
-    const x = Math.round(p.x);
-    return b >= x && a <= x + C.PIPE_W - 1 && (r < p.top || r + 2 >= p.top + C.GAP);
-  });
+  if (state == 'over' && last - deadAt < 400) return;
+  if (state != 'play') { state = 'play'; y = 9; score = 0; pipes = [newPipe()]; }
+  vy = C.JUMP; beep(300, 600, .12);
 }
 
 function update(k) {
   if (!calm) {
-    for (const m of mist) {
-      m.x -= m.f * C.SPEED * k;
-      if (m.x < -m.s.length) { m.x = W + rnd(0, 20); m.y = rnd(3, H - 3) | 0; }
-    }
-    if ((tw += k) > 20) { tw = 0; const s = stars[rnd(0, stars.length) | 0]; s.c = '.*+'[rnd(0, 3) | 0]; }
+    for (const m of mist) if ((m[2] -= m[0] * C.SPEED * k) < -9) { m[2] = W + R() * 20; m[3] = row(); }
+    if ((tw += k) > 20) { tw = 0; stars[R() * 45 | 0][2] = twinkle(); }
   }
-  if (state !== 'play') return;
+  if (state != 'play') return;
   vy += C.GRAVITY * k; y += vy * k;
-  if (y < 0) { y = 0; vy = 0; }
+  if (y < 0) y = vy = 0;
+  const r = y | 0;
+  let hit = r > H - 4;  // touched the HUD line
   for (const p of pipes) {
-    p.x -= C.SPEED * k;
-    if (!p.scored && p.x + C.PIPE_W < C.GX + 1) { p.scored = true; score++; }
+    const x = Math.round(p.x -= C.SPEED * k);
+    if (!p.done && x < GX - 5) { p.done = 1; score++; }
+    // ghost (inset 1 column) overlaps the pillar outside its gap
+    if (x <= GX + 3 && x >= GX - 4 && (r < p.top || r + 2 >= p.top + C.GAP)) hit = 1;
   }
-  if (pipes[pipes.length - 1].x <= W - C.INTERVAL) pipes.push({ x: W, top: newTop(), scored: false });
-  if (pipes[0].x < -C.PIPE_W) pipes.shift();
-  if (hit()) die();
-}
-
-// Write a string into the grid; spaces are transparent unless solid.
-function put(x, y, s, c = '', solid) {
-  x = Math.round(x);
-  for (let i = 0; i < s.length; i++) {
-    const X = x + i;
-    if (X < 0 || X >= W || y < 0 || y >= H || (s[i] === ' ' && !solid)) continue;
-    ch[y * W + X] = s[i]; cl[y * W + X] = c;
+  if (pipes.at(-1).x <= W - C.INTERVAL) pipes.push(newPipe());
+  if (pipes[0].x < -6) pipes.shift();
+  if (hit) {
+    state = 'over'; deadAt = last; beep(400, 80, .6);
+    if (best = score > high) try { localStorage.fk = high = score } catch (e) {}
   }
 }
 
-function box(lines) {
-  const w = Math.max(...lines.map(l => l.length)) + 4, x = (W - w) / 2 | 0, y0 = (H - lines.length - 3) / 2 | 0;
-  const edge = '+' + '-'.repeat(w - 2) + '+';
-  put(x, y0, edge, 'h');
-  lines.forEach((l, i) => {
-    const pad = w - 4 - l.length;
-    put(x, y0 + 1 + i, '| ' + ' '.repeat(pad / 2 | 0) + l + ' '.repeat(pad - (pad / 2 | 0)) + ' |', 'h', 1);
-  });
-  put(x, y0 + 1 + lines.length, edge, 'h');
+// Draw s (may hold \n) at (x, y) in class c; spaces are see-through unless solid.
+function put(x, y, s, c = 'b', solid) {
+  s.split('\n').forEach((l, j) => [...l].forEach((t, i) => {
+    const X = Math.round(x) + i, Y = (y | 0) + j;
+    if (X >= 0 && X < W && Y < H && (t != ' ' || solid)) g[Y * W + X] = c + t;
+  }));
+}
+
+// Centred +---+ panel, cleared inside so text sits on plain navy.
+function box(...lines) {
+  const e = '+'.padEnd(31, '-') + '+';
+  put(24, 8, [e, ...lines.map(l => '|' + l.padStart(15 + l.length / 2).padEnd(30) + '|'), e].join('\n'), 'h', 1);
 }
 
 function draw() {
-  ch.fill(' '); cl.fill('');
-  for (const s of stars) put(s.x, s.y, s.c);
-  MOON.forEach((l, i) => put(W - 14, 1 + i, l, 'h'));
-  for (const m of mist) put(m.x, m.y, m.s);
-  for (const p of pipes || []) {
-    for (let r = 0; r < H - 1; r++) {
-      if (r === p.top - 1 || r === p.top + C.GAP) put(p.x, r, '[====]', 'a');
-      else if (r < p.top - 1 || r > p.top + C.GAP) put(p.x + 1, r, '|##|', 'p');
-    }
-  }
-  (vy < 0 ? UP : DOWN).forEach((l, i) => put(C.GX, Math.floor(y) + i, l, 'h'));
-  const hud = state === 'start' ? 'High: ' + high : state === 'play' ? `Score: ${score} | High: ${high}`
-    : 'Space / click / tap to play again';
-  put(0, H - 1, ' '.repeat(W), 'h', 1);
-  put((W - hud.length) / 2, H - 1, hud, 'h');
-  if (state === 'start') box(['FLAPPY KIRO', '', 'Space / click / tap to start']);
-  if (state === 'over') box(['GAME OVER', '', 'Score: ' + score, best ? 'New high score!' : 'High: ' + high]);
+  g.fill('b ');
+  for (const s of stars) put(...s);
+  put(W - 14, 1, " .--.\n(    )\n '--'", 'h');
+  for (const m of mist) put(m[2], m[3], m[1]);
+  for (const p of pipes)
+    for (let r = 0; r < H - 1; r++)
+      if (r == p.top - 1 || r == p.top + C.GAP) put(p.x, r, '[====]', 'a');
+      else if (r < p.top || r > p.top + C.GAP) put(p.x + 1, r, '|##|', 'p');
+  put(GX, y, vy < 0 ? ' .-.\n(^o^)\n/\\/\\/' : ' .-.\n(o o)\n\\/\\/\\', 'h');
+  const hud = state == 'start' ? 'High: ' + high : state == 'play' ? `Score: ${score} | High: ${high}` : TAP + 'play again';
+  put(0, H - 1, hud.padStart(40 + hud.length / 2).padEnd(W), 'h', 1);
+  if (state == 'start') box('FLAPPY KIRO', '', TAP + 'start');
+  if (state == 'over') box('GAME OVER', '', 'Score: ' + score, best ? 'New high score!' : 'High: ' + high);
 
-  let out = '';
-  for (let r = 0; r < H; r++) {
-    let c0 = null;
-    for (let x = 0; x < W; x++) {
-      const i = r * W + x;
-      if (cl[i] !== c0) { if (c0) out += '</span>'; c0 = cl[i]; if (c0) out += `<span class=${c0}>`; }
-      out += ch[i];
-    }
-    if (c0) out += '</span>';
-    out += '\n';
-  }
+  // One string per frame, a span per colour run (the first stray </span> is ignored).
+  let out = '', c0;
+  g.forEach((cell, i) => {
+    if (cell[0] != c0) out += `</span><span class=${c0 = cell[0]}>`;
+    out += (i && i % W == 0 ? '\n' : '') + cell[1];
+  });
   S.innerHTML = out;
 }
 
 function loop(now) {
-  update(Math.min(now - (last || now), 50) / (1000 / 60));
-  last = now;
-  draw();
-  requestAnimationFrame(loop);
+  update(Math.min(now - (last || now), 50) / 16.67);
+  last = now; draw(); requestAnimationFrame(loop);
 }
 
-function fit() {
-  S.style.fontSize = Math.min(innerWidth / (W * .6), innerHeight / (H * 1.2)) * .97 + 'px';
-}
-
-addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) flap(); } });
-addEventListener('pointerdown', e => { e.preventDefault(); flap(); });
-addEventListener('resize', fit);
-reset(); pipes = []; fit();
+onkeydown = e => { if (e.code == 'Space') { e.preventDefault(); e.repeat || flap(); } };
+onpointerdown = e => { e.preventDefault(); flap(); };
 requestAnimationFrame(loop);
-</script></body></html>
+</script>
