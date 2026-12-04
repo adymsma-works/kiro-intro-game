@@ -1,0 +1,47 @@
+/* Page chrome only — all game drawing happens on the canvas. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: #7ec8e3; /* CONFIG.SKY_COLOR */
+  font-family: monospace;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+}
+
+#game {
+  display: block;
+  /* Scale down, never up, so the canvas never overflows the viewport. */
+  max-width: 100vw;
+  max-height: 100vh;
+  width: auto;
+  height: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+}
+
+#loading {
+  position: absolute;
+  font-size: 20px;
+  font-weight: bold;
+}
